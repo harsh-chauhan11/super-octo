@@ -25,4 +25,26 @@ const uploadOnCloudinary = async (localFilePath) => {
         return null;
     }
 }
-export {uploadOnCloudinary}
+const deleteFromCloudinary = async (fileUrl, resourceType = "image") => {
+    try {
+        if (!fileUrl) return null
+        const urlParts = fileUrl.split("/upload/")
+        if (urlParts.length < 2) return null
+        let pathAfterUpload = urlParts[1]
+        const segments = pathAfterUpload.split("/")
+        if (/^v\d+$/.test(segments[0])) {
+            segments.shift()
+        }
+        const fileNameWithExtension = segments.pop()
+        const fileName = fileNameWithExtension.split(".")[0]
+        const publicId = segments.length ? `${segments.join("/")}/${fileName}` : fileName
+        const response = await cloudinary.uploader.destroy(publicId, {
+            resource_type: resourceType
+        })
+        return response
+    } catch (error) {
+        console.error("Error deleting file from cloudinary:", error)
+        return null
+    }
+}
+export {uploadOnCloudinary, deleteFromCloudinary}
